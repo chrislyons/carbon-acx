@@ -276,43 +276,11 @@ git push origin v1.3.0
 git push origin main
 ```
 
-### Step 7: Create GitHub Release
+### Step 7: Let CI Publish the GitHub Release
 
-**Generate release notes from CHANGELOG:**
-Extract the section for this version from CHANGELOG.md
+Pushing a `v*` tag starts `.github/workflows/release.yml`, which builds, validates and publishes the GitHub release with its assets and generated notes. Do not run `gh release create` or `gh release upload` for a `v*` tag: that publishes the release twice.
 
-**Create release with gh CLI:**
-```bash
-gh release create v1.3.0 \
-  --title "Release v1.3.0" \
-  --notes "$(cat <<'EOF'
-## Features
-- Add dark mode toggle to dashboard
-- Implement emission chart component
-- Support CSV export for reports
-
-## Fixes
-- Correct aviation emission factor calculation
-- Fix responsive layout on mobile
-
-## Chores
-- Update React to 18.3.1
-- Refactor component directory structure
-
-## Documentation
-- Add theming guide to docs
-
-See [CHANGELOG.md](https://github.com/owner/carbon-acx/blob/main/CHANGELOG.md) for full details.
-
-🤖 Generated with [Codex](https://Codex.com/Codex)
-EOF
-)"
-```
-
-**Attach artifacts (if applicable):**
-```bash
-gh release upload v1.3.0 dist/site.tar.gz dist/artifacts.zip
-```
+Push the tag only with the user's approval, then check the run with `gh run list --workflow release.yml`.
 
 ### Step 8: Report Success
 
@@ -364,9 +332,8 @@ Next Steps:
 7. Run `make validate` - passes ✅
 8. Create tag: `git tag -a v1.3.0 -m "..."`
 9. Push tag: `git push origin v1.3.0`
-10. Create GitHub release with notes
-11. Attach `dist/site.tar.gz` as artifact
-12. Report success with URL
+10. Wait for `release.yml` to publish the release and its assets
+11. Report success with URL
 
 ### Example 2: Patch Release
 
@@ -387,7 +354,7 @@ Next Steps:
 5. Update version files to 1.2.4
 6. Build and test
 7. Tag v1.2.4
-8. Create GitHub release
+8. Push the tag; `release.yml` publishes the release
 9. Report: "Patch release v1.2.4 created"
 
 ### Example 3: Major Release (Breaking Changes)
@@ -421,7 +388,7 @@ Next Steps:
 5. Update version to 2.0.0
 6. Build and test thoroughly
 7. Tag v2.0.0 with detailed message
-8. Create GitHub release marking as major version
+8. Push the tag; `release.yml` publishes the release
 9. Warn user: "This is a MAJOR release with breaking changes"
 
 ### Example 4: Dataset Release
@@ -482,7 +449,7 @@ Next Steps:
 4. Rebuild everything: `make build && make package`
 5. Create tag: `v1.4.0-ACX042`
 6. GitHub release notes include both code and data changes
-7. Attach both code bundle and dataset artifacts
+7. `release.yml` attaches the code bundle and packaged artifacts
 
 ## Limitations
 
@@ -533,7 +500,7 @@ Next Steps:
 **Recovery:**
 - If build fails: Report error logs, suggest fixes
 - If tag conflicts: Suggest alternative version number
-- If GitHub release fails: Provide manual creation instructions
+- If `release.yml` fails: report the failing step; do not create the release by hand
 - If uncertain about version bump: Ask user to specify
 
 ## Related Skills
